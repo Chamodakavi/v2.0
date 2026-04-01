@@ -143,7 +143,7 @@ const WebcamCapture = () => {
       const net = await bodyPix.load({
         architecture: "MobileNetV1",
         outputStride: 16,
-        multiplier: 0.75,
+        multiplier: 1.0,
         quantBytes: 2,
       });
       bodyPixNetRef.current = net;
@@ -252,8 +252,8 @@ const WebcamCapture = () => {
 
       // AI Processing
       const segmentation = await net.segmentPerson(tempCanvas, {
-        internalResolution: "medium",
-        segmentationThreshold: 0.6,
+        internalResolution: "high",
+        segmentationThreshold: 0.75,
       });
 
       // ---> FIX IS HERE: Fore/Background colors swapped correctly! <---
@@ -278,6 +278,8 @@ const WebcamCapture = () => {
       const foregroundCtx = foregroundCanvas.getContext("2d");
       if (!foregroundCtx)
         throw new Error("Foreground canvas context not found");
+
+      foregroundCtx.filter = "blur(1px)";
 
       foregroundCtx.drawImage(tempCanvas, 0, 0);
       foregroundCtx.globalCompositeOperation = "destination-in";
